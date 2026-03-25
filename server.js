@@ -1,0 +1,67 @@
+
+require('dotenv').config();
+const express = require('express');
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Xsolla Publisher Credentials (Stored securely in .env)
+const MERCHANT_ID = process.env.XSOLLA_MERCHANT_ID;
+const PROJECT_ID = process.env.XSOLLA_PROJECT_ID;
+const API_KEY = process.env.XSOLLA_API_KEY;
+
+// Middleware to parse incoming JSON payloads from the game client
+app.use(express.json());
+
+/**
+ * LIGHTHOUSE ENDPOINT 1: Secure Payment Token Generation
+ * The game client calls this when a player clicks "Open Store".
+ * We securely call the Xsolla Merchant API to generate a Pay Station token.
+ */
+app.post('/api/payments/token', async (req, res) => {
+    try {
+        const { playerId, userEmail } = req.body;
+
+        // Xsolla requires Basic Auth using MerchantID : API_Key
+        const authHeader = Buffer.from(`${MERCHANT_ID}:${API_KEY}`).toString('base64');
+
+        // Hitting the official Xsolla Base API for token generation
+        const xsollaResponse = await fetch(`https://api.xsolla.com/merchant/v2/merchants/${MERCHANT_ID}/token`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'Authorization': `Basic ${authHeader}`
+            },
+            body: JSON.stringify({
+                user: {
+                    id: { value: playerId },
+                    email: { value: userEmail }
+                },
+                settings: {
+                    project_id: parseInt(PROJECT_ID),
+                    ui: { theme: "default_dark" } // Customizing the Pay Station UI
+                }
+            })
+        });
+
+        const data = await xsollaResponse.json();
+
+        if (!xsollaResponse.ok) {
+            console.error("Xsolla API Error:", data);
+            return res.status(400).json({ error: 'Failed to generate Xsolla token', details: data });
+        }
+
+        // Return the secure token back to the Unity/Unreal game client
+        res.status(200).json({
+            message: "Success. Pass this token to the Xsolla SDK to open the Web Shop UI.",
+            token: data.token 
+        });
+
+    } catch (error) {
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`🚀 Xsolla Lighthouse Server running on http://localhost:${PORT}`);
+});
