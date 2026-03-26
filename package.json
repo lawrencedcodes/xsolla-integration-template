@@ -1,0 +1,26 @@
+{
+  "name": "xsolla-integration-template",
+  "version": "1.0.0",
+  "description": "This repository contains a simple, secure example of integrating Xsolla Pay Station into a Unity game using a Node.js backend.",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lawrencedcodes/xsolla-integration-template.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/lawrencedcodes/xsolla-integration-template/issues"
+  },
+  "homepage": "https://github.com/lawrencedcodes/xsolla-integration-template#readme",
+  "dependencies": {
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1"
+  }
+}
