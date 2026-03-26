@@ -17,6 +17,9 @@ app.use(express.json());
  * The game client calls this when a player clicks "Open Store".
  * We securely call the Xsolla Merchant API to generate a Pay Station token.
  */
+app.get('/', (req,res) => {
+    res.status(200).send("<h1>✅ Xsolla Lighthouse Server is LIVE</h1><p>Listening for game client traffic...</p>");
+});
 app.post('/api/payments/token', async (req, res) => {
     try {
         const { playerId, userEmail } = req.body;
